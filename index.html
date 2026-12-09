@@ -1024,8 +1024,8 @@
                         </button>
                         <button class="area-card" data-tab="game-panel">
                             <span class="area-icon">🎮</span>
-                            <span class="area-title">Game</span>
-                            <span class="area-desc">Play MechSurvivors directly in your browser.</span>
+                            <span class="area-title">Games</span>
+                            <span class="area-desc">Play MechSurvivors and ExoCorpo directly in your browser.</span>
                         </button>
                         <button class="area-card" data-tab="stuff-panel">
                             <span class="area-icon">🧊</span>
@@ -1074,12 +1074,20 @@
                     <div class="demo-grid" id="demo-grid"></div>
                 </div>
                 <div id="game-panel" class="tab-panel">
-                    <div class="game-embed" id="game-embed">
-                        <div class="game-launcher" id="game-launcher">
+                    <div class="game-embed" data-game-url="https://vincps2000-ux.github.io/MechBenchmark/">
+                        <div class="game-launcher">
                             <h2>MechSurvivors</h2>
                             <p>A top-down survivors-like where you pilot a customizable mech. Runs directly in your browser (Godot 4, ~37 MB download on first start).</p>
-                            <button class="game-play-btn" id="game-play-btn">▶ Play Game</button>
+                            <button class="game-play-btn" data-act="play">▶ Play Game</button>
                             <p class="game-hint">Controls: WASD to move, mouse to aim &amp; fire.</p>
+                        </div>
+                    </div>
+                    <div class="game-embed" data-game-url="games/exocorpo/" style="margin-top:1rem">
+                        <div class="game-launcher">
+                            <h2>ExoCorpo</h2>
+                            <p>A single-player corporate mercenary game. Pick a procedural contract, research equipment and capabilities, plan the insertion, deploy, and return alive. Progress is saved in your browser.</p>
+                            <button class="game-play-btn" data-act="play">▶ Play Game</button>
+                            <p class="game-hint">Controls: WASD to move, mouse to aim &amp; fire, hold E to interact, Esc to pause. <a href="games/exocorpo/" target="_blank" rel="noopener">Open in new tab ↗</a></p>
                         </div>
                     </div>
                 </div>
@@ -1511,30 +1519,30 @@
             }
             loadStuff();
 
-            // ---- Game tab (lazy-load MechSurvivors iframe) ----
-            const GAME_URL = 'https://vincps2000-ux.github.io/MechBenchmark/';
-            const gameEmbed = document.getElementById('game-embed');
-            const gameLauncherHtml = gameEmbed.innerHTML;
-            function wireGameLauncher(){
-                document.getElementById('game-play-btn').addEventListener('click', startGame);
-            }
-            function startGame(){
-                gameEmbed.innerHTML = `
-                    <div class="game-toolbar">
-                        <button id="game-fullscreen-btn" title="Fullscreen">⛶ Fullscreen</button>
-                        <button id="game-stop-btn" title="Stop game">✕ Stop</button>
-                    </div>
-                    <iframe id="game-frame" src="${GAME_URL}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-                document.getElementById('game-fullscreen-btn').addEventListener('click', ()=>{
-                    document.getElementById('game-frame').requestFullscreen();
-                });
-                document.getElementById('game-stop-btn').addEventListener('click', ()=>{
-                    gameEmbed.innerHTML = gameLauncherHtml; // removes iframe, frees the game
-                    wireGameLauncher();
-                });
-                document.getElementById('game-frame').focus();
-            }
-            wireGameLauncher();
+            // ---- Games tab (lazy-load each game's iframe on Play) ----
+            document.querySelectorAll('#game-panel .game-embed[data-game-url]').forEach(gameEmbed => {
+                const gameUrl = gameEmbed.dataset.gameUrl;
+                const gameLauncherHtml = gameEmbed.innerHTML;
+                const wireGameLauncher = ()=>{
+                    gameEmbed.querySelector('[data-act="play"]').addEventListener('click', startGame);
+                };
+                function startGame(){
+                    gameEmbed.innerHTML = `
+                        <div class="game-toolbar">
+                            <button data-act="fs" title="Fullscreen">⛶ Fullscreen</button>
+                            <button data-act="stop" title="Stop game">✕ Stop</button>
+                        </div>
+                        <iframe src="${gameUrl}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+                    const frame = gameEmbed.querySelector('iframe');
+                    gameEmbed.querySelector('[data-act="fs"]').addEventListener('click', ()=>frame.requestFullscreen());
+                    gameEmbed.querySelector('[data-act="stop"]').addEventListener('click', ()=>{
+                        gameEmbed.innerHTML = gameLauncherHtml; // removes iframe, frees the game
+                        wireGameLauncher();
+                    });
+                    frame.focus();
+                }
+                wireGameLauncher();
+            });
 
             // ---- Calendar ----
             const calGrid = document.getElementById('cal-grid');
@@ -1927,12 +1935,8 @@
             // ---- Demo registry & widgets ----
             const DEMOS = {};
 
-            // Dimensional Defense benchmark: same prompt, two models, both builds playable
-            DEMOS['dimensional-defense'] = function(container){
-                const GAMES = [
-                    { id:'sol',  title:'GPT 5.6 Sol', url:'games/dimensional-defense-sol/' },
-                    { id:'opus', title:'Claude Opus', url:'games/dimensional-defense-opus/' }
-                ];
+            // Playable game embeds: launcher card per game, iframe on Play
+            const makeGameDemo = GAMES => function(container){
                 const wrap = document.createElement('div');
                 wrap.style.cssText = 'display:flex;flex-direction:column;gap:1rem';
                 container.appendChild(wrap);
@@ -1971,6 +1975,16 @@
                     wrap.appendChild(card);
                 }
             };
+
+            // Dimensional Defense benchmark: same prompt, two models, both builds playable
+            DEMOS['dimensional-defense'] = makeGameDemo([
+                { id:'sol',  title:'GPT 5.6 Sol', url:'games/dimensional-defense-sol/' },
+                { id:'opus', title:'Claude Opus', url:'games/dimensional-defense-opus/' }
+            ]);
+
+            DEMOS['exocorpo'] = makeGameDemo([
+                { id:'exocorpo', title:'ExoCorpo', url:'games/exocorpo/' }
+            ]);
 
             // Star-selector demo builder
             DEMOS['star-selector'] = function(container){

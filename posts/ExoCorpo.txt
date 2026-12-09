@@ -1,0 +1,8 @@
+§Fun§
+ExoCorpo: a single-player corporate mercenary game in the browser. Pick a procedural contract, combine researched equipment and learned capabilities, plan the insertion, deploy, and return alive.
+
+12 procedural mission types, 26 enemy roles plus elites, 185 research technologies across eleven branches, threat levels 1 to 15, fog of war, stealth, and synthesized sound and music. Plain JavaScript ES modules and canvas, no dependencies.
+
+Controls: WASD to move, mouse to aim/fire, hold E to interact, R melee, Q device, G grenade, Space mobility, Esc pause. Progress is saved in your browser.
+
+#exocorpo#
